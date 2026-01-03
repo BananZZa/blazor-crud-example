@@ -1,0 +1,57 @@
+@page "/orders"
+@using BlazorEx.Shared.Dto
+@inject HttpClient Http
+@rendermode InteractiveWebAssembly
+
+<h3>Orders</h3>
+
+<p>
+    <a class="btn btn-primary" href="/orders/create">Create New Order</a>
+</p>
+
+@if (_orders is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+        <tr>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Created At</th>
+            <th>Updated At</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var order in _orders)
+        {
+            <tr>
+                <td>@order.Name</td>
+                <td>
+                    <a class="btn btn-sm btn-info" href="/orders/details/@order.Id">View</a>
+                    <a class="btn btn-sm btn-warning" href="/orders/edit/@order.Id">Edit</a>
+                    <button class="btn btn-sm btn-danger" @onclick="() => DeleteOrder(order.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<OrderListDto>? _orders;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _orders = await Http.GetFromJsonAsync<List<OrderListDto>>("http://localhost:5098/orders");
+    }
+
+    private async Task DeleteOrder(Guid id)
+    {
+        await Http.DeleteAsync($"orders/{id}");
+        _orders = await Http.GetFromJsonAsync<List<OrderListDto>>("http://localhost:5098/orders");
+    }
+}

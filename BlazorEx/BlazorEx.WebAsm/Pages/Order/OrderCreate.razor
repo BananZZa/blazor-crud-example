@@ -1,0 +1,38 @@
+@page "/orders/create"
+@using BlazorEx.Shared.Dto
+@inject HttpClient Http
+@inject NavigationManager Nav
+@rendermode InteractiveWebAssembly
+
+<h3>Create Order</h3>
+
+<EditForm Model="_createOrderDto" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator/>
+    <ValidationSummary/>
+
+    <div class="mb-3">
+        <label>Name</label>
+        <InputText class="form-control" @bind-Value="_createOrderDto.Name"/>
+    </div>
+    <div class="mb-3">
+        <label>Description</label>
+        <InputTextArea class="form-control" @bind-Value="_createOrderDto.Description"/>
+    </div>
+    <button class="btn btn-primary" type="submit">Create</button>
+</EditForm>
+
+@code {
+
+    private readonly CreateOrderDto _createOrderDto = new()
+    {
+        Name = "",
+        Description = ""
+    };
+
+    private async Task HandleValidSubmit()
+    {
+        await Http.PostAsJsonAsync("orders", _createOrderDto);
+        Nav.NavigateTo("/orders");
+    }
+
+}

@@ -1,0 +1,45 @@
+@page "/orders/edit/{Id:guid}"
+@using BlazorEx.Shared.Dto
+@inject HttpClient Http
+@inject NavigationManager Nav
+
+<h3>Edit Order</h3>
+
+@if (_order is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <EditForm Model="_order" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <div class="mb-3">
+            <label>Name</label>
+            <InputText class="form-control" @bind-Value="_order.Name" />
+        </div>
+        <button class="btn btn-primary" type="submit">Save</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] 
+    public Guid Id { get; set; }
+    
+    private OrderDetailDto? _order;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _order = await Http.GetFromJsonAsync<OrderDetailDto>($"orders/{Id}");
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        _order!.UpdatedAt = DateTime.Now;
+        var resp = await Http.PutAsJsonAsync($"orders/{Id}", _order);
+        if (resp.IsSuccessStatusCode)
+            Nav.NavigateTo("/orders");
+        else
+            Console.WriteLine(await resp.Content.ReadAsStringAsync());
+    }
+}
